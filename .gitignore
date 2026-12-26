@@ -15,4 +15,5 @@ PREFERENCES.md
 METRICS.md
 *.bak
 .write.lock
+OUTCOMES.jsonl
 .DS_Store

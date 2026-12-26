@@ -1,5 +1,10 @@
 name: Cross-platform tests
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 23 * * *"
 permissions:
   contents: read
 jobs:
@@ -18,3 +23,5 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -I -B -S -X utf8 test_pdca.py
+      - run: python -I -B -S -X utf8 test_release.py
+      - run: python -I -B -S -X utf8 benchmark.py --minimum 10

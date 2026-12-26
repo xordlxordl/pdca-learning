@@ -1,6 +1,7 @@
 """Local PDCA notes. Use -h or <action> -h for syntax."""
 import argparse
 import hashlib
+import json
 import os
 import re
 import tempfile
@@ -54,6 +55,11 @@ def read(folder, topic):
 def write(folder, topic, rows):
     path = file_for(folder, topic)
     text = header(topic) + "".join("- " + " | ".join(row) + "\n" for row in rows)
+    replace_text(path, text)
+
+
+def replace_text(path, text):
+    folder = path.parent
     with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=folder, delete=False) as tmp:
         tmp.write(text)
     try:
@@ -92,7 +98,8 @@ def lookup(args):
                 info = f"{scope}/{topic} {key} [{checked} {outcome}] {note} ({evidence})"
                 if metric:
                     info += f" / {metric[3]}"
-                hits.append((score, folder != BASE, checked, info))
+                exact = normalized(key) in words
+                hits.append((score, exact, folder != BASE, outcome == "pass", checked, info))
     for *_, info in sorted(hits, reverse=True)[:8]:
         print(info)
 
@@ -138,6 +145,125 @@ def update(args):
         lock.unlink()
 
 
+FAMILIES = ("build", "test", "fix", "feature", "docs", "analysis", "other")
+
+
+def history(folder):
+    path = folder / "OUTCOMES.jsonl"
+    if path.is_symlink() or path.resolve() != path:
+        raise ValueError("Refusing redirected history")
+    events = {}
+    if path.exists():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            event = json.loads(line)
+            if (not isinstance(event, list) or len(event) != 5
+                    or not all(isinstance(s, str) for s in event)):
+                raise ValueError("Invalid outcome row")
+            task, day, family, group, result = event
+            if (not re.fullmatch("[0-9a-f]{64}", task) or task in events
+                    or family not in FAMILIES or group not in ("baseline", "reuse")
+                    or result not in ("pass", "fail") or date.fromisoformat(day) > date.today()):
+                raise ValueError("Invalid or duplicate outcome")
+            events[task] = event
+    return path, events
+
+
+def record(args):
+    if not re.fullmatch(r"[a-zA-Z0-9_-]{6,96}", args.task):
+        raise ValueError("Use one opaque ID per task, 6-96 letters, digits, - or _")
+    if (args.group == "reuse") != bool(args.lesson):
+        raise ValueError("Only reuse requires --lesson KEY")
+    folder = directory(args.project)
+    task = hashlib.sha256(args.task.encode()).hexdigest()
+    folder.mkdir(mode=0o700, parents=True, exist_ok=True)
+    lock = folder / ".write.lock"
+    with lock.open("x"):
+        pass
+    try:
+        path, events = history(folder)
+        row = [task, date.today().isoformat(), args.family, args.group, args.result]
+        if args.lesson and not any(
+            key == args.lesson
+            for scope in {folder, BASE} for topic in TOPICS
+            for key, *_ in read(scope, topic)
+        ):
+            raise ValueError("Unknown lesson in this project or global notes")
+        if task in events:
+            if events[task][2:] != row[2:]:
+                raise ValueError("Conflicting outcome for this task")
+            print("Already recorded")
+            return
+        events[task] = row
+        data = "".join(json.dumps(item) + "\n" for item in events.values())
+        replace_text(path, data)
+        print("First attempt recorded")
+    finally:
+        lock.unlink(missing_ok=True)
+
+
+def report(args):
+    if not 1 <= args.days <= 3650:
+        raise ValueError("Choose 1 to 3650 days")
+    folders = [directory(args.project)]
+    if not args.project:
+        projects = BASE / "projects"
+        if projects.is_symlink() or projects.resolve() != projects:
+            raise ValueError("Refusing redirected projects")
+        folders.extend(p for p in projects.glob("*") if re.fullmatch("[0-9a-f]{24}", p.name))
+    groups = ("baseline", "reuse")
+    totals = {group: [] for group in groups}
+    strata = {}
+    for folder in folders:
+        for _, day, family, group, result in history(folder)[1].values():
+            if (date.today() - date.fromisoformat(day)).days >= args.days:
+                continue
+            pair = strata.setdefault((folder, family), {g: [] for g in groups})
+            pair[group].append(result == "pass")
+            totals[group].append(result == "pass")
+
+    def summary(values):
+        n = len(values)
+        return {"n": n, "passed": sum(values),
+                "percent": round(100 * sum(values) / n, 2) if n else None}
+
+    # Standardize both groups to the same mix of project and task family.
+    weights = 0
+    weighted = {group: 0.0 for group in groups}
+    overlap = 0
+    matched = {group: [] for group in groups}
+    for pair in strata.values():
+        weight = min(len(values) for values in pair.values())
+        if not weight:
+            continue
+        weights += weight
+        overlap += 1
+        for group, values in pair.items():
+            weighted[group] += weight * sum(values) / len(values)
+            matched[group].extend(values)
+    delta = (weighted["reuse"] - weighted["baseline"]) * 100 / weights if weights else None
+    interpretation = "insufficient comparable data"
+    if weights:
+        interpretation = "observational only"
+        if weights < 10:
+            interpretation += " - very small overlap, no reliable conclusion"
+    data = {"as_of": date.today().isoformat(), "days": args.days,
+            "all": {g: summary(totals[g]) for g in groups},
+            "comparable": {g: summary(matched[g]) for g in groups},
+            "overlap_strata": overlap, "overlap_weight": weights,
+            "adjusted_delta_pp": round(delta, 2) if weights else None,
+            "interpretation": interpretation}
+    if args.json:
+        print(json.dumps(data, sort_keys=True))
+        return
+    print(f"First-attempt pass rate | {args.days} days through {data['as_of']}")
+    for group, values in data["all"].items():
+        rate = f"{values['percent']}%" if values["n"] else "n/a"
+        print(f"{group}: {values['passed']}/{values['n']} ({rate})")
+    change = f"{delta:+.2f} pp" if weights else "n/a"
+    print(f"Adjusted reuse - baseline: {change} | {overlap} shared strata | weight {weights}")
+    print(data["interpretation"])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_subparsers(dest="action", required=True)
@@ -145,6 +271,19 @@ def main():
     find.add_argument("words", nargs="*")
     find.add_argument("--project", metavar="ROOT")
     find.add_argument("--review", action="store_true", help="Include failed guidance")
+    event = actions.add_parser("record", help="Log one verified first attempt per task")
+    scope = event.add_mutually_exclusive_group(required=True)
+    scope.add_argument("--global", action="store_true")
+    scope.add_argument("--project", metavar="ROOT")
+    event.add_argument("task", help="Stable opaque task ID")
+    event.add_argument("family", choices=FAMILIES)
+    event.add_argument("group", choices=("baseline", "reuse"))
+    event.add_argument("result", choices=("pass", "fail"))
+    event.add_argument("--lesson", help="Key actually applied before the first check")
+    stats = actions.add_parser("report", help="Aggregate observed first attempts")
+    stats.add_argument("--project", metavar="ROOT", help="Restrict to one project")
+    stats.add_argument("--days", type=int, default=28)
+    stats.add_argument("--json", action="store_true")
     for name in ("put", "check"):
         action = actions.add_parser(name)
         scope = action.add_mutually_exclusive_group(required=True)
@@ -164,6 +303,10 @@ def main():
     try:
         if args.action == "find":
             lookup(args)
+        elif args.action == "record":
+            record(args)
+        elif args.action == "report":
+            report(args)
         else:
             update(args)
     except (ValueError, OSError) as error:
