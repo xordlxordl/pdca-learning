@@ -75,14 +75,19 @@ def command(helper):
 
 def split(text):
     if START not in text and END not in text:
-        return text, "", None
-    pattern = r"\r?\n" + re.escape(START) + f"({HASH}) ({HASH}) -->" + r"(.*?)" + re.escape(END) + r"\r?\n"
+        return text, "", None, None
+    pattern = (
+        r"(?:\r?\n|\A)" + re.escape(START) + f"({HASH}) ({HASH}) -->"
+        + r"(.*?)" + re.escape(END) + r"(?:\r?\n|\Z)"
+    )
     match = re.search(pattern, text, re.DOTALL)
     if not match or text.count(START) != 1 or text.count(END) != 1:
         raise ValueError("Malformed or repeated PDCA markers")
-    if digest(match[3].encode()) != match[2]:
+    # v1 hashed the original LF or CRLF body. Editors can switch between them.
+    body = match[3].replace("\r\n", "\n")
+    if match[2] not in (digest(body.encode()), digest(body.replace("\n", "\r\n").encode())):
         raise ValueError("Managed instructions edited. Review changes before updating.")
-    return text[:match.start()], text[match.end():], match[1]
+    return text[:match.start()], text[match.end():], match[1], body
 
 
 def plan(tool, action):
@@ -91,11 +96,16 @@ def plan(tool, action):
     helper = home / "learning" / "learn.py"
     original = read(path)
     text = (original or b"").decode("utf-8")
-    before, after, installed = split(text)
+    before, after, installed, existing_body = split(text)
     if tool == "codex":
         other = home / ("AGENTS.md" if path.name == "AGENTS.override.md" else "AGENTS.override.md")
         if other.is_file() and START.encode() in other.read_bytes():
-            raise ValueError(f"Existing installation in inactive {other}. Restore the original profile first.")
+            if action != "uninstall" or installed or "<!-- PDCA_LEARNING_START -->" in text:
+                raise ValueError(f"Existing installation in inactive {other}. Review the profile or uninstall first.")
+            path = other
+            original = read(path)
+            text = original.decode("utf-8")
+            before, after, installed, existing_body = split(text)
     if "<!-- PDCA_LEARNING_START -->" in text or "<!-- PDCA_START -->" in text:
         print(f"{tool}: existing custom PDCA instructions left untouched in {path}")
         return {}, action != "status"
@@ -121,7 +131,7 @@ def plan(tool, action):
     body = ("\n\n" + body.strip() + "\n\n").replace("\n", nl)
     marker = f"{START}{digest(code)} {digest(body.encode())} -->"
     updated = (before + nl + marker + body + END + nl + after).encode()
-    if updated != original:
+    if installed != digest(code) or existing_body != body.replace("\r\n", "\n"):
         changes[path] = (original, updated)
     if current != code:
         changes[helper] = (current, code)
