@@ -99,6 +99,40 @@ class Installation(unittest.TestCase):
         self.call("install", "claude", ok=False)
         self.assertEqual(self.other.read_bytes(), edited)
 
+    def test_editor_newlines_and_trimmed_edges(self):
+        self.codex.mkdir(parents=True)
+        self.agent.write_bytes(b"Personal notes\r\n")
+        self.call("install", "both")
+        # One editor switches CRLF to LF. Another strips file-edge blank lines.
+        codex = self.agent.read_bytes().replace(b"\r\n", b"\n")
+        claude = self.other.read_bytes().strip().replace(b"\n", b"\r\n")
+        self.agent.write_bytes(codex)
+        self.other.write_bytes(claude)
+        self.call("status", "both")
+        self.call("install", "both")
+        self.assertEqual(self.agent.read_bytes(), codex)
+        self.assertEqual(self.other.read_bytes(), claude)
+        self.other.write_bytes(claude.replace(b"Plan", b"Edit"))
+        self.call("uninstall", "both", ok=False)
+        self.assertEqual(self.agent.read_bytes(), codex)
+        self.other.write_bytes(claude)
+        self.call("uninstall", "both")
+        self.assertEqual(self.agent.read_bytes(), b"Personal notes\n")
+        self.assertEqual(self.other.read_bytes(), b"")
+
+    def test_uninstall_after_override_added(self):
+        self.codex.mkdir(parents=True)
+        self.agent.write_bytes(b"User text")
+        self.call("install", "codex")
+        override = self.codex / "AGENTS.override.md"
+        override.write_bytes(b"Temporary instructions")
+        self.call("install", "codex", ok=False)
+        self.call("status", "codex", ok=False)
+        self.call("uninstall", "codex")
+        self.assertEqual(self.agent.read_bytes(), b"User text")
+        self.assertEqual(override.read_bytes(), b"Temporary instructions")
+        self.assertFalse(self.helper.exists())
+
     def test_scoped_learning(self):
         self.call("install", "codex")
         a = ["--project", self.root]
