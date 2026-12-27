@@ -1,0 +1,37 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -I -B -S -X utf8 \"${CLAUDE_PLUGIN_ROOT}/pdca.py\" claude hook || python3 -I -B -S -X utf8 \"${CLAUDE_PLUGIN_ROOT}/pdca.py\" claude hook",
+            "timeout": 6
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -I -B -S -X utf8 \"${CLAUDE_PLUGIN_ROOT}/pdca.py\" claude hook || python3 -I -B -S -X utf8 \"${CLAUDE_PLUGIN_ROOT}/pdca.py\" claude hook",
+            "timeout": 6
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -I -B -S -X utf8 \"${CLAUDE_PLUGIN_ROOT}/pdca.py\" claude hook || python3 -I -B -S -X utf8 \"${CLAUDE_PLUGIN_ROOT}/pdca.py\" claude hook",
+            "timeout": 6
+          }
+        ]
+      }
+    ]
+  }
+}

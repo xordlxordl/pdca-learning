@@ -24,4 +24,6 @@ jobs:
           python-version: "3.12"
       - run: python -I -B -S -X utf8 test_pdca.py
       - run: python -I -B -S -X utf8 test_release.py
+      - run: python -I -B -S -X utf8 test_plugins.py
+      - run: node --check plugins/pdca-learning/app.js
       - run: python -I -B -S -X utf8 benchmark.py --minimum 10

@@ -1,0 +1,14 @@
+{
+  "name": "pdca-local",
+  "description": "Local, measurable learning for coding assistants.",
+  "owner": {
+    "name": "xordlxordl"
+  },
+  "plugins": [
+    {
+      "name": "pdca-learning",
+      "source": "./plugins/pdca-learning",
+      "description": "Recall local lessons, compare retrieval on the same prompts and review first-attempt outcomes. No transcript storage."
+    }
+  ]
+}

@@ -4,7 +4,40 @@
 
 Codex와 Claude Code가 작업 전 관련 교훈을 찾고, 결과를 검증한 뒤 다음 작업에 활용하도록 설정합니다. 실패 후 고친 작업도 첫 시도의 실패를 기록합니다.
 
-## 한 줄 설치
+## 플러그인 한 줄 설치
+
+Python 3.10 이상, 해당 도구의 CLI와 Git이 필요합니다. 플러그인 관리자가 GitHub에서 패키지를 받습니다. 기존 v1.0 교훈과 작업 기록을 그대로 사용합니다.
+
+**Windows PowerShell에서 두 도구 함께 설치**
+
+```powershell
+irm https://raw.githubusercontent.com/xordlxordl/pdca-learning/v1.1.0/native.py | python -I -
+```
+
+이 명령은 [설치 스크립트](native.py)를 바로 실행합니다. 다운로드 에러와 각 CLI의 설치 성공 메시지를 확인하세요. 개별 설치도 가능합니다.
+
+**Claude Code 대화창**
+
+```text
+/plugin install pdca-learning --marketplace xordlxordl/pdca-learning
+```
+
+**Codex용 터미널 명령**
+
+```sh
+codex plugin marketplace add xordlxordl/pdca-learning
+codex plugin add pdca-learning@pdca-local
+```
+
+1. `/hooks` 또는 Codex 설정의 Hooks에서 실행 명령을 검토하고 신뢰하는 훅만 허용하세요.
+2. 새 세션에서 “PDCA 학습 대시보드 열어줘”라고 요청하세요. 소스 폴더에서는 `python -I -B plugins/pdca-learning/pdca.py dashboard`로 직접 실행할 수 있습니다.
+3. [로컬 대시보드](http://127.0.0.1:18765/)에서 각 도구의 마지막 훅 수신 시각을 확인하세요. 최초 실행 전에는 수신 대기로 표시됩니다.
+
+첫 질문 시점의 교훈과 질문을 보낼 당시의 최신 교훈을 같은 검색 규칙으로 비교합니다. ‘도움 안 됨’을 누른 교훈은 해당 버전의 자동 추천에서 제외합니다. 수동 검색에는 남습니다. 원문은 저장하지 않습니다. 화면에는 추천된 교훈 키와 시각이 표시됩니다. 자세한 내용은 [플러그인 안내](docs/plugins.md)를 참고하세요.
+
+## 기존 v1.0 지침 설치
+
+아래 명령은 지침과 학습 도구만 설치합니다. 훅과 대시보드를 사용하려면 위 플러그인을 설치하세요.
 
 Python 3.10 이상이 필요합니다. 일반 사용자 계정으로 실행하세요. 기존 지침은 백업하며, Git이나 별도 Python 패키지는 필요 없습니다.
 
