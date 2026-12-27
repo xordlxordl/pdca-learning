@@ -1,0 +1,10 @@
+{
+  "name": "pdca-learning",
+  "version": "1.1.0",
+  "description": "Recall local lessons, compare retrieval on the same prompts and review first-attempt outcomes. No transcript storage.",
+  "author": {
+    "name": "xordlxordl"
+  },
+  "homepage": "https://github.com/xordlxordl/pdca-learning",
+  "repository": "https://github.com/xordlxordl/pdca-learning"
+}

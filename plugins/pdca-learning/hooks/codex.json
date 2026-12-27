@@ -1,0 +1,40 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I -B -S -X utf8 \"$PLUGIN_ROOT/pdca.py\" codex hook",
+            "commandWindows": "python -I -B -S -X utf8 -c \"import os,runpy,sys;sys.argv=['pdca.py','codex','hook'];runpy.run_path(os.path.join(os.environ['PLUGIN_ROOT'],'pdca.py'),run_name='__main__')\"",
+            "timeout": 6
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I -B -S -X utf8 \"$PLUGIN_ROOT/pdca.py\" codex hook",
+            "commandWindows": "python -I -B -S -X utf8 -c \"import os,runpy,sys;sys.argv=['pdca.py','codex','hook'];runpy.run_path(os.path.join(os.environ['PLUGIN_ROOT'],'pdca.py'),run_name='__main__')\"",
+            "timeout": 6
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I -B -S -X utf8 \"$PLUGIN_ROOT/pdca.py\" codex hook",
+            "commandWindows": "python -I -B -S -X utf8 -c \"import os,runpy,sys;sys.argv=['pdca.py','codex','hook'];runpy.run_path(os.path.join(os.environ['PLUGIN_ROOT'],'pdca.py'),run_name='__main__')\"",
+            "timeout": 6
+          }
+        ]
+      }
+    ]
+  }
+}

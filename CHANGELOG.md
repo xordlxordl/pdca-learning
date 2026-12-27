@@ -1,5 +1,12 @@
 # Release notes
 
+## v1.1.0
+
+- Install through the Codex and Claude Code plugin marketplaces. Keep existing notes and task histories.
+- Compare live retrieval with the initial index on the same incoming prompts. Review useful suggestions, mute a lesson version or undo a vote.
+- View per-tool outcomes, repeated questions, hook activity and feedback at a loopback-only address. English and Korean interfaces are included.
+- The standalone v1.0 installer remains available. See [plugin setup and data handling](docs/plugins.md).
+
 ## v1.0.0
 
 - Install from a pinned release in one Python command. Verify the bootstrap and all three payload files before installation.

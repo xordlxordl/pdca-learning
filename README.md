@@ -8,6 +8,37 @@ For example, if a compiler upgrade breaks a cached build, save the specific fix 
 
 ## Quick start
 
+Use the **v1.1 native plugins** for automatic lesson suggestions and the local dashboard. You need Python 3.10+, the corresponding assistant CLI and Git for marketplace downloads. The two assistants keep separate records. Existing v1.0 notes and task outcomes stay in place.
+
+**Both tools · PowerShell**
+
+```powershell
+irm https://raw.githubusercontent.com/xordlxordl/pdca-learning/v1.1.0/native.py | python -I -
+```
+
+This executes [native.py](native.py) from the release tag and asks each CLI to install from the public GitHub marketplace. Review it first or use the individual commands below. It does not grant hook trust. Check each CLI's success output. A pipeline exit code alone can hide a failed download.
+
+**Claude Code** · Paste into a Claude Code session with marketplace support.
+
+```text
+/plugin install pdca-learning --marketplace xordlxordl/pdca-learning
+```
+
+**Codex** · Run these commands in your terminal.
+
+```sh
+codex plugin marketplace add xordlxordl/pdca-learning
+codex plugin add pdca-learning@pdca-local
+```
+
+Review the plugin commands in `/hooks` or Codex **Settings → Hooks** and approve only the ones you trust. Start a new session. Ask the assistant to **open the PDCA Learning dashboard** or use its dashboard skill. If you cloned this repository, run `python -I -B plugins/pdca-learning/pdca.py dashboard` directly. On Unix use `python3`. Open [127.0.0.1:18765](http://127.0.0.1:18765/).
+
+**What changed?** Each incoming prompt is compared against the initial and live lesson indexes with the same deterministic rules. Review newly matched suggestions and vote on their usefulness. Negative feedback suppresses that version on future automatic lookups. Session activity, retrieval and actual first-attempt outcomes are separate measures. Read the [native plugin guide](docs/plugins.md) for setup, retention, uninstall and limitations.
+
+## Standalone v1.0 · instructions and task records only
+
+The following older installer does not register plugin hooks or the dashboard. You can skip this section if you installed a plugin.
+
 Use **Python 3.10+**. Run as your normal user. The installer uses the Python standard library. It needs no Git checkout, package manager, API key or administrator account.
 
 **Windows · PowerShell**

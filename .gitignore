@@ -16,4 +16,5 @@ METRICS.md
 *.bak
 .write.lock
 OUTCOMES.jsonl
+pdca-activity.sqlite3*
 .DS_Store

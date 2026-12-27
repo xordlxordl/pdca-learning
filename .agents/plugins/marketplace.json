@@ -1,0 +1,20 @@
+{
+  "name": "pdca-local",
+  "interface": {
+    "displayName": "PDCA Learning"
+  },
+  "plugins": [
+    {
+      "name": "pdca-learning",
+      "source": {
+        "source": "local",
+        "path": "./plugins/pdca-learning"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

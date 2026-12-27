@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PDCA Learning</title><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script>
+</head>
+<body>
+<header><div class="wrap top"><div class="brand"><svg width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 15a11 11 0 0 1 20-5m-1-7 2 8-8-1M27 17a11 11 0 0 1-20 5m1 7-2-8 8 1"/></svg>PDCA Learning</div><span class="private">127.0.0.1</span><button id="language">EN</button></div></header>
+<main class="wrap">
+<section class="heading"><div><h1 id="title"></h1><p id="timestamp"></p></div><div class="filters"><div id="profiles" class="toggle"><button data-profile="codex">Codex</button><button data-profile="claude">Claude Code</button></div><select id="range" aria-label="Period"></select><button id="refresh" aria-label="Refresh">↻</button></div></section>
+<div id="error" role="alert" hidden></div>
+<div id="body">
+<section id="kpis" class="grid"></section>
+<section class="pair">
+<article><h2 id="compare"></h2><p id="explain"></p><div id="rates"></div><div id="caution"></div></article>
+<article><h2 id="trend"></h2><p id="chartLabel"></p><div id="chart"></div><div id="legend"></div></article>
+</section>
+<article class="feedback"><div class="row"><h2 id="feedbackTitle"></h2><span id="hook"></span></div><p id="detail"></p><div id="list"></div></article>
+</div>
+<footer id="foot"></footer>
+</main></body></html>
