@@ -20,7 +20,7 @@ From a reviewed checkout, use `python -I -B native.py --local`. Add `codex` or `
 4. **Review** the time and lesson key on the dashboard. A helpful vote is a user judgment. A negative vote removes that version from automatic suggestions until all its negative votes are undone or its guidance changes. Manual search remains available. Mark false guidance as failed with the helper's `check` command. Undo older votes under muted suggestions, even beyond the latest 30 rows.
 5. **Measure** objective checks separately. The assistant must still run `record` for a verified outcome. See [the first-attempt protocol](measurement.md). No transcript is classified as a pass. Fewer repeat questions can have many explanations.
 
-Example: a build question initially matches nothing. After verifying a fix and saving a lesson, a later question may match the live index only. That is one newly matched question. If the lesson helps, a positive vote captures that fact. This comparison does not depend on which model answered. Model, project changes and task selection can still affect the work itself.
+The dashboard counts prompt submissions. A prompt that matches only the live index adds one to `gained`. A prompt that matches only the initial index adds one to `lost`. If you ask the same build question twice after saving one new lesson and only the live index matches both times, the dashboard shows two newly matched prompts. A positive vote records whether the suggestion helped. This comparison does not depend on which model answered. Model, project changes and task selection can still affect the work itself.
 
 ## Storage and privacy
 
