@@ -44,7 +44,7 @@ function render(){
   const r=data.report,m=data.totals,a=r.all,delta=r.adjusted_delta_pp
   $('kpis').innerHTML=card(t('보정 통과율 차이','Adjusted difference'),pp(delta),t('비교 그룹 '+r.overlap_strata+'개 · 가중치 '+r.overlap_weight,r.overlap_strata+' shared groups · Weight '+r.overlap_weight))+
     card(t('검증한 작업','Tasks checked'),a.reuse.n+a.baseline.n,t('교훈 재사용 ','With reuse ')+a.reuse.n)+
-    card(t('새로 찾은 교훈','New matches'),m.gained,t('초기에만 일치 ','Initial only ')+m.lost)+
+    card(t('새로 일치한 질문','Newly matched prompts'),t(m.gained+'건',m.gained),t('초기에만 일치한 질문 '+m.lost+'건','Initial-only prompts '+m.lost))+
     card(t('도움이 된 추천','Helpful ratings'),m.up+' / '+(m.up+m.down),t('미평가 ','Unrated ')+(m.live-m.up-m.down))
   $('compare').textContent=t('최초 통과율','First-attempt pass rate')
   $('explain').textContent=t('아래는 전체 비율입니다. 상단 차이는 프로젝트와 작업 유형을 맞춰 계산합니다.','Raw rates below. The adjusted difference matches projects and task types.')

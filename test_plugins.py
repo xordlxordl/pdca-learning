@@ -91,6 +91,19 @@ class PluginTest(unittest.TestCase):
                 for secret in ("private-answer", "private-question", "private-session", str(self.sub)):
                     self.assertNotIn(secret.encode(), data)
 
+    def test_new_matches_count_prompts_not_distinct_lessons(self):
+        self.assertFalse(self.ask("before"))
+        self.invoke("put", "--project", self.project, "errors", "cache", "컴파일 캐시 초기화", "verified")
+        self.ask("after-1")
+        self.ask("after-2")
+        result = server.aggregate(core, self.host, 28)
+        self.assertEqual(result["totals"]["gained"], 2)
+        self.assertEqual({row["lesson"] for row in result["rows"]}, {"cache"})
+        card = next(line for line in (PLUGIN / "app.js").read_text(encoding="utf-8").splitlines()
+                    if "m.gained" in line)
+        self.assertIn("질문", card.split("m.gained")[0])
+        self.assertIn("prompts", card.split("m.gained")[0].lower())
+
     def test_korean_particles_and_relevance(self):
         self.invoke("put", "--global", "lessons", "packaging", "패키지를 설치할 때 버전을 확인한다", "sample")
         self.assertFalse(self.hook("UserPromptSubmit", "one", prompt="패키지를 선물 받았어요"))
