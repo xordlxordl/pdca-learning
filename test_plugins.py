@@ -3,11 +3,13 @@ import http.client
 import json
 import os
 import runpy
+import sqlite3
 import subprocess
 import sys
 import tempfile
 import threading
 import unittest
+from contextlib import closing
 from pathlib import Path
 from unittest.mock import patch
 
@@ -57,6 +59,31 @@ class PluginTest(unittest.TestCase):
             for event in ("SessionStart", "UserPromptSubmit", "Stop"):
                 cmd = hooks[event][0]["hooks"][0]["command"]
                 self.assertIn(name + " hook", cmd)
+
+    def test_activity_needs_no_writer_access(self):
+        for self.host in ("codex", "claude"):
+            with self.subTest(host=self.host):
+                base = core.folder(self.host)
+                self.assertEqual(json.loads(self.invoke("activity", "1"))["prompts"], 0)
+                self.assertFalse((base / core.DB).exists())
+                self.ask("sample")
+                # Another process holds the only writer slot. Readers can still run.
+                with closing(core.connect(base)) as writer:
+                    writer.execute("BEGIN IMMEDIATE")
+                    totals = json.loads(self.invoke("activity", "1"))
+                    self.assertEqual(totals["prompts"], 1)
+                    self.assertEqual(server.aggregate(core, self.host, 28)["totals"], totals)
+
+    def test_activity_reader_cannot_write_or_repair_missing_metadata(self):
+        self.ask("sample")
+        base = core.folder(self.host)
+        with closing(core.connect(base, read_only=True)) as reader:
+            with self.assertRaisesRegex(sqlite3.OperationalError, "readonly"):
+                reader.execute("DELETE FROM meta")
+        with closing(core.connect(base)) as writer, writer:
+            writer.execute("DELETE FROM meta WHERE key='salt'")
+        with self.assertRaisesRegex(ValueError, "missing its index salt"):
+            server.aggregate(core, self.host, 1)
 
     def test_loop(self):
         for self.host in ("codex", "claude"):
