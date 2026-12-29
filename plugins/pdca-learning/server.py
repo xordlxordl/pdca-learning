@@ -40,8 +40,12 @@ def aggregate(core, profile, days):
             note_status[label + "\0" + key + "\0" + note] = verified
     last = None
     if (base / core.DB).exists():
-        with closing(core.connect(base)) as db:
-            salt = db.execute("SELECT value FROM meta WHERE key='salt'").fetchone()[0].encode()
+        with closing(core.connect(base, read_only=True)) as db:
+            db.execute("BEGIN")
+            meta = db.execute("SELECT value FROM meta WHERE key='salt'").fetchone()
+            if not meta or not meta[0]:
+                raise ValueError("Activity database is missing its index salt")
+            salt = meta[0].encode()
             status = {core.hmac.new(salt, k.encode(), core.hashlib.sha256).hexdigest(): v
                       for k, v in note_status.items()}
             muted = [dict(row) for row in db.execute(

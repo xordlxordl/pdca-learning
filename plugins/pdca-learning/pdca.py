@@ -35,10 +35,14 @@ def folder(profile):
     return base
 
 
-def connect(base):
+def connect(base, *, read_only=False):
     path = base / DB
     if path.is_symlink() or path.resolve() != path:
         raise ValueError("Redirected activity file")
+    if read_only:
+        db = sqlite3.connect(path.as_uri() + "?mode=ro", uri=True, timeout=1.5)
+        db.row_factory = sqlite3.Row
+        return db
     base.mkdir(mode=0o700, parents=True, exist_ok=True)
     db = sqlite3.connect(path, timeout=1.5)
     db.row_factory = sqlite3.Row

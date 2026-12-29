@@ -29,6 +29,7 @@ The dashboard counts prompt submissions. A prompt that matches only the live ind
 - `pdca-activity.sqlite3` contains a local key, hashed index terms and identifiers, activity dates, matching flags, suggested lesson keys and votes. This is local metadata, not anonymization. At session start, unrated events older than 90 calendar days are pruned. Rated events and the initial indexes persist so feedback continues to work. Stop the server and hooks before archiving or resetting the database. Resetting it starts a new comparison period.
 - The dashboard is unauthenticated and intended for a private, single-user machine. Any local process with access to the port can read the aggregates and suggested keys. Keep the port private. No analytics or third-party assets are loaded. A suggested lesson is shared with the active assistant in context. Keep notes sanitized.
 - For aggregate-only reporting without a server, use `python -I -B plugins/pdca-learning/pdca.py codex activity 28`. Replace `codex` with `claude`. Use `report --days 28 --json` in place of `activity 28` for actual task checks.
+- The activity command and dashboard read an existing SQLite database in read-only mode. They return zero activity when the file is absent. An incomplete database produces a read error. Hook capture and feedback still require write access.
 
 ## Maintainers
 
